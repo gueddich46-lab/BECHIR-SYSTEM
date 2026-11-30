@@ -1,2 +1,2 @@
 plugins { id("com.android.application") }
-android { namespace = "com.bechir.system"; compileSdk = 35; defaultConfig { applicationId = "com.bechir.system"; minSdk = 26; targetSdk = 34; versionCode = 1; versionName = "1.0" } }
+android { namespace = "com.bechir.system"; compileSdk = 35; defaultConfig { applicationId = "com.bechir.system.preview"; minSdk = 26; targetSdk = 34; versionCode = 2; versionName = "1.0-preview" } }
