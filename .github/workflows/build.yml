@@ -1,10 +1,10 @@
-name: BECHIR ULTRA 1.0.1 - Official release
+name: BECHIR ULTRA 1.0.2 - Dock customization test
 on:
   push:
-    branches: [ultra-v1.0.1-test]
+    branches: [ultra-v1.0.2-test]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -43,20 +43,9 @@ jobs:
           gradle assembleRelease
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
           "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk
-          cp app/build/outputs/apk/release/app-release.apk BECHIR-SYSTEM-ULTRA-1.0.1.apk
+          cp app/build/outputs/apk/release/app-release.apk BECHIR-SYSTEM-ULTRA-1.0.2.apk
       - uses: actions/upload-artifact@v4
         if: ${{ env.ULTRA_SIGNING_BUNDLE != '' }}
         with:
-          name: BECHIR-ULTRA-1.0.1-RELEASE
-          path: BECHIR-SYSTEM-ULTRA-1.0.1.apk
-      - name: Publish verified signed APK
-        if: ${{ github.ref == 'refs/heads/ultra-v1.0.1-test' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          if gh release view ultra-v1.0.1 >/dev/null 2>&1; then
-            echo "Version 1.0.1 already published; leaving existing release unchanged."
-          else
-            gh release create ultra-v1.0.1 BECHIR-SYSTEM-ULTRA-1.0.1.apk --target "$GITHUB_SHA" --title "BECHIR SYSTEM ULTRA 1.0.1" --notes "Improved favorites selection, replacement and ordering; optional navigation bar hiding in the launcher. Signed with the existing official key."
-          fi
+          name: BECHIR-ULTRA-1.0.2-SIGNED-TEST
+          path: BECHIR-SYSTEM-ULTRA-1.0.2.apk
