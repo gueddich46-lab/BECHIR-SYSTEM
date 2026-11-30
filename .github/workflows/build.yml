@@ -1,10 +1,10 @@
-name: BECHIR SYSTEM ULTRA 1.0
+name: BECHIR ULTRA 1.0.1 - Navigation test
 on:
   push:
-    branches: [ultra-v1]
+    branches: [ultra-v1.0.1-test]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,14 +19,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build installation candidate
-        if: ${{ env.ULTRA_SIGNING_BUNDLE == '' }}
-        run: gradle assembleDebug
-      - uses: actions/upload-artifact@v4
-        if: ${{ env.ULTRA_SIGNING_BUNDLE == '' }}
-        with:
-          name: BECHIR-ULTRA-1.0-TEST
-          path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Require existing official signing secret
+        run: test -n "$ULTRA_SIGNING_BUNDLE"
       - name: Build and verify signed release
         if: ${{ env.ULTRA_SIGNING_BUNDLE != '' }}
         shell: bash
@@ -49,19 +43,9 @@ jobs:
           gradle assembleRelease
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
           "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk
-          cp app/build/outputs/apk/release/app-release.apk BECHIR-SYSTEM-ULTRA-1.0.apk
+          cp app/build/outputs/apk/release/app-release.apk BECHIR-SYSTEM-ULTRA-1.0.1.apk
       - uses: actions/upload-artifact@v4
         if: ${{ env.ULTRA_SIGNING_BUNDLE != '' }}
         with:
-          name: BECHIR-ULTRA-1.0-RELEASE
-          path: BECHIR-SYSTEM-ULTRA-1.0.apk
-      - name: Publish signed official APK
-        if: ${{ env.ULTRA_SIGNING_BUNDLE != '' && github.ref == 'refs/heads/ultra-v1' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release view ultra-v1.0 >/dev/null 2>&1; then
-            echo "Version 1.0 already exists; not replacing published release."
-          else
-            gh release create ultra-v1.0 BECHIR-SYSTEM-ULTRA-1.0.apk --target "$GITHUB_SHA" --title "BECHIR SYSTEM ULTRA 1.0" --notes "First official signed release."
-          fi
+          name: BECHIR-ULTRA-1.0.1-SIGNED-TEST
+          path: BECHIR-SYSTEM-ULTRA-1.0.1.apk
