@@ -1,10 +1,10 @@
-name: BECHIR ULTRA 1.0.2 - Dock customization test
+name: BECHIR ULTRA 1.0.2 - Official release
 on:
   push:
     branches: [ultra-v1.0.2-test]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -47,5 +47,16 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: ${{ env.ULTRA_SIGNING_BUNDLE != '' }}
         with:
-          name: BECHIR-ULTRA-1.0.2-SIGNED-TEST
+          name: BECHIR-ULTRA-1.0.2-RELEASE
           path: BECHIR-SYSTEM-ULTRA-1.0.2.apk
+      - name: Publish verified signed APK
+        if: ${{ github.ref == 'refs/heads/ultra-v1.0.2-test' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view ultra-v1.0.2 >/dev/null 2>&1; then
+            echo "Version 1.0.2 already published; leaving existing release unchanged."
+          else
+            gh release create ultra-v1.0.2 BECHIR-SYSTEM-ULTRA-1.0.2.apk --target "$GITHUB_SHA" --title "BECHIR SYSTEM ULTRA 1.0.2" --notes "Independent dock icon size and color customization, live preview, and equal sizing for original and replacement shortcuts. Signed with the existing official key."
+          fi
