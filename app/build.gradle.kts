@@ -6,8 +6,8 @@ android {
         applicationId = "com.bechir.system.ultra"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
     }
     val signingFile = System.getenv("ULTRA_KEYSTORE_PATH")
     if (!signingFile.isNullOrBlank()) {
