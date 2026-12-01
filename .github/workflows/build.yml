@@ -1,10 +1,10 @@
-name: BECHIR ULTRA 1.0.2 - Official release
+name: BECHIR ULTRA 1.0.3 - Tablet and adaptive cards test
 on:
   push:
-    branches: [ultra-v1.0.2-test]
+    branches: [ultra-v1.0.3-tablet]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -43,20 +43,9 @@ jobs:
           gradle assembleRelease
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
           "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk
-          cp app/build/outputs/apk/release/app-release.apk BECHIR-SYSTEM-ULTRA-1.0.2.apk
+          cp app/build/outputs/apk/release/app-release.apk BECHIR-SYSTEM-ULTRA-1.0.3.apk
       - uses: actions/upload-artifact@v4
         if: ${{ env.ULTRA_SIGNING_BUNDLE != '' }}
         with:
-          name: BECHIR-ULTRA-1.0.2-RELEASE
-          path: BECHIR-SYSTEM-ULTRA-1.0.2.apk
-      - name: Publish verified signed APK
-        if: ${{ github.ref == 'refs/heads/ultra-v1.0.2-test' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          if gh release view ultra-v1.0.2 >/dev/null 2>&1; then
-            echo "Version 1.0.2 already published; leaving existing release unchanged."
-          else
-            gh release create ultra-v1.0.2 BECHIR-SYSTEM-ULTRA-1.0.2.apk --target "$GITHUB_SHA" --title "BECHIR SYSTEM ULTRA 1.0.2" --notes "Independent dock icon size and color customization, live preview, and equal sizing for original and replacement shortcuts. Signed with the existing official key."
-          fi
+          name: BECHIR-ULTRA-1.0.3-SIGNED-TEST
+          path: BECHIR-SYSTEM-ULTRA-1.0.3.apk
