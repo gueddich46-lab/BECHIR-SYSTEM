@@ -48,13 +48,28 @@ jobs:
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
           APK=app/build/outputs/apk/release/app-release.apk
           "$APKSIGNER" verify --print-certs "$APK" | tee signer.txt
-          grep -F 'Signer #1 certificate SHA-256 digest: 3e90488fa97abcd7bda7b7ee0690983b22730c0907458e202467c2ed3ee2d46d' signer.txt
+          test "$(awk -F ': ' '/certificate SHA-256 digest:/{print tolower($NF)}' signer.txt | sort -u)" = '3e90488fa97abcd7bda7b7ee0690983b22730c0907458e202467c2ed3ee2d46d'
           AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)"
           "$AAPT" dump badging "$APK" > badging.txt
           grep -F "package: name='com.bechir.system.ultra' versionCode='5' versionName='1.0.4'" badging.txt
           grep -Fx "application-label:'BECHIR SYSTEM ULTRA'" badging.txt
           ! grep -q 'application-debuggable' badging.txt
           grep -E "application-icon[^:]*:'.*ultra_official.webp'" badging.txt
+          unzip -Z1 "$APK" | grep -E '/ultra_official\.webp
+          cp "$APK" BECHIR-SYSTEM-ULTRA-1.0.4.apk
+          sha256sum BECHIR-SYSTEM-ULTRA-1.0.4.apk > SHA256.txt
+          cat SHA256.txt
+      - uses: actions/upload-artifact@v4
+        if: ${{ env.ULTRA_SIGNING_BUNDLE != '' }}
+        with:
+          name: BECHIR-ULTRA-1.0.4-SIGNED
+          path: |
+            BECHIR-SYSTEM-ULTRA-1.0.4.apk
+            SHA256.txt
+            signer.txt
+            badging.txt
+          if-no-files-found: error
+
           cp "$APK" BECHIR-SYSTEM-ULTRA-1.0.4.apk
           sha256sum BECHIR-SYSTEM-ULTRA-1.0.4.apk > SHA256.txt
           cat SHA256.txt
