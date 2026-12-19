@@ -55,21 +55,6 @@ jobs:
           grep -Fx "application-label:'BECHIR SYSTEM ULTRA'" badging.txt
           ! grep -q 'application-debuggable' badging.txt
           grep -E "application-icon[^:]*:'.*ultra_official.webp'" badging.txt
-          unzip -Z1 "$APK" | grep -E '/ultra_official\.webp
-          cp "$APK" BECHIR-SYSTEM-ULTRA-1.0.4.apk
-          sha256sum BECHIR-SYSTEM-ULTRA-1.0.4.apk > SHA256.txt
-          cat SHA256.txt
-      - uses: actions/upload-artifact@v4
-        if: ${{ env.ULTRA_SIGNING_BUNDLE != '' }}
-        with:
-          name: BECHIR-ULTRA-1.0.4-SIGNED
-          path: |
-            BECHIR-SYSTEM-ULTRA-1.0.4.apk
-            SHA256.txt
-            signer.txt
-            badging.txt
-          if-no-files-found: error
-
           cp "$APK" BECHIR-SYSTEM-ULTRA-1.0.4.apk
           sha256sum BECHIR-SYSTEM-ULTRA-1.0.4.apk > SHA256.txt
           cat SHA256.txt
