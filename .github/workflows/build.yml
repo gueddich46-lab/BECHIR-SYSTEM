@@ -53,8 +53,19 @@ jobs:
           "$AAPT" dump badging "$APK" > badging.txt
           grep -F "package: name='com.bechir.system.ultra' versionCode='5' versionName='1.0.4'" badging.txt
           grep -Fx "application-label:'BECHIR SYSTEM ULTRA'" badging.txt
-          ! grep -q 'application-debuggable' badging.txt
-          grep -E "application-icon[^:]*:'.*ultra_official.webp'" badging.txt
+          if grep -q 'application-debuggable' badging.txt; then exit 1; fi
+          cat badging.txt
+          python3 - "$APK" <<'PY'
+          import pathlib, re, sys, zipfile
+          expected=pathlib.Path("app/src/main/res/drawable-nodpi/ultra_official.webp").read_bytes()
+          badging=pathlib.Path("badging.txt").read_text()
+          paths=re.findall(r"^application-icon[^:]*:'([^']+)'",badging,re.M)
+          paths+=re.findall(r"^application:.*?icon='([^']+)'",badging,re.M)
+          with zipfile.ZipFile(sys.argv[1]) as apk:
+              matches=[p for p in set(paths) if p in apk.namelist() and apk.read(p)==expected]
+          assert matches, "Launcher icon does not match approved store artwork"
+          print("Verified launcher artwork:",matches)
+          PY
           cp "$APK" BECHIR-SYSTEM-ULTRA-1.0.4.apk
           sha256sum BECHIR-SYSTEM-ULTRA-1.0.4.apk > SHA256.txt
           cat SHA256.txt
