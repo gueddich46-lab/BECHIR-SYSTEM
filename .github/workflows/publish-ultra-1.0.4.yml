@@ -1,0 +1,32 @@
+name: Publish tested ULTRA 1.0.4
+on:
+  push:
+    branches: [ultra-v1.0.4-release]
+    paths: ['.github/workflows/publish-ultra-1.0.4.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download and verify previously tested artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run download 50481872402 -R "$GITHUB_REPOSITORY" -n BECHIR-ULTRA-1.0.4-SIGNED -D dist
+          cd dist
+          sha256sum -c SHA256.txt
+          printf '%s  %s\n' a005a63ff8bb9b390c24f3d46a3e8f09e9b75a50f1b90fe9f4d0118f32b6ebd6 BECHIR-SYSTEM-ULTRA-1.0.4.apk | sha256sum -c -
+      - name: Publish exact approved APK (no rebuild)
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view ultra-v1.0.4 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite"
+            exit 1
+          fi
+          gh release create ultra-v1.0.4 dist/BECHIR-SYSTEM-ULTRA-1.0.4.apk dist/SHA256.txt -R "$GITHUB_REPOSITORY" --target 6bc1d1a0079fda48538a5908a74a337a0c1a795c --title "BECHIR SYSTEM ULTRA 1.0.4" --notes "Official update tested on device and approved by owner. Same package and permanent signing key as 1.0.3. Store-matched launcher artwork, backup validation, automatic date and battery refresh, normalized search and orbit paging improvements. Published from the exact tested signed artifact, without rebuilding."
