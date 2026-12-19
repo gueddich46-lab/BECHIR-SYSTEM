@@ -1,7 +1,7 @@
-name: BECHIR ULTRA 1.0.3 - Tablet and adaptive cards test
+name: BECHIR ULTRA 1.0.4 - Verified update candidate
 on:
   push:
-    branches: [ultra-v1.0.3-tablet]
+    branches: [ultra-v1.0.4-official-development]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +19,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Test snapshot validation and orbit pagination
+        run: |
+          javac -d /tmp/ultra-check app/src/main/java/com/bechir/system/SnapshotRules.java tests/SnapshotRulesTest.java
+          java -cp /tmp/ultra-check com.bechir.system.SnapshotRulesTest
       - name: Require existing official signing secret
         run: test -n "$ULTRA_SIGNING_BUNDLE"
       - name: Build and verify signed release
@@ -42,10 +46,25 @@ jobs:
           chmod 600 "$ULTRA_KEYSTORE_PATH"
           gradle assembleRelease
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
-          "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk
-          cp app/build/outputs/apk/release/app-release.apk BECHIR-SYSTEM-ULTRA-1.0.3.apk
+          APK=app/build/outputs/apk/release/app-release.apk
+          "$APKSIGNER" verify --print-certs "$APK" | tee signer.txt
+          grep -F 'Signer #1 certificate SHA-256 digest: 3e90488fa97abcd7bda7b7ee0690983b22730c0907458e202467c2ed3ee2d46d' signer.txt
+          AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)"
+          "$AAPT" dump badging "$APK" > badging.txt
+          grep -F "package: name='com.bechir.system.ultra' versionCode='5' versionName='1.0.4'" badging.txt
+          grep -Fx "application-label:'BECHIR SYSTEM ULTRA'" badging.txt
+          ! grep -q 'application-debuggable' badging.txt
+          grep -E "application-icon[^:]*:'.*ultra_official.webp'" badging.txt
+          cp "$APK" BECHIR-SYSTEM-ULTRA-1.0.4.apk
+          sha256sum BECHIR-SYSTEM-ULTRA-1.0.4.apk > SHA256.txt
+          cat SHA256.txt
       - uses: actions/upload-artifact@v4
         if: ${{ env.ULTRA_SIGNING_BUNDLE != '' }}
         with:
-          name: BECHIR-ULTRA-1.0.3-SIGNED-TEST
-          path: BECHIR-SYSTEM-ULTRA-1.0.3.apk
+          name: BECHIR-ULTRA-1.0.4-SIGNED
+          path: |
+            BECHIR-SYSTEM-ULTRA-1.0.4.apk
+            SHA256.txt
+            signer.txt
+            badging.txt
+          if-no-files-found: error
